@@ -1,0 +1,48 @@
+---
+- name: Clone Laravel application from Github
+  ansible.builtin.git:
+    repo: "{{ laravel_repo }}"
+    dest: "{{ laravel_path }}"
+    version: "{{ laravel_branch }}"
+    update: true
+    key_file: /home/adminweb/.ssh/id_ed25519
+  become: false
+
+- name: Install Laravel dependencies
+  ansible.builtin.command:
+    cmd: composer install --no-dev --optimize-autoloader --no-interaction
+    chdir: "{{ laravel_path }}"
+    creates: "{{ laravel_path }}/vendor/autoload.php"
+
+- name: Install frontend dependencies
+  become: false
+  ansible.builtin.command:
+    cmd: npm ci
+    chdir: "{{ laravel_path }}"
+
+- name: Build frontend assets
+  become: false
+  ansible.builtin.command:
+    cmd: npm run build
+    chdir: "{{ laravel_path }}"
+
+- name: Restore Laravel environment file
+  ansible.builtin.copy:
+    src: /root/laravel-app.env.backup
+    dest: "{{ laravel_path }}/.env"
+    remote_src: true
+    owner: adminweb
+    group: www-data
+    mode: '0640'
+
+- name: Clear Laravel configuration cache
+  ansible.builtin.command:
+    cmd: php artisan config:clear
+    chdir: "{{ laravel_path }}"
+  changed_when: true
+
+- name: Verify Laravel application is installed
+  ansible.builtin.command:
+    cmd: php artisan --version
+    chdir: "{{ laravel_path }}"
+  changed_when: false

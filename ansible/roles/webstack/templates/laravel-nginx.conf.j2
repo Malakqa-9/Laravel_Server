@@ -1,0 +1,36 @@
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    server_name {{ web_server_ip }};
+
+    return 301 https://{{ web_server_ip }}$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+
+    server_name {{ web_server_ip }};
+
+    root {{ laravel_path }}/public;
+    index index.php index.html index.htm;
+
+    ssl_certificate /etc/nginx/ssl/laravel.crt;
+    ssl_certificate_key /etc/nginx/ssl/laravel.key;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/var/run/php/php8.1-fpm.sock;
+    }
+
+    location ~ /\.ht {
+        deny all;
+    }
+}

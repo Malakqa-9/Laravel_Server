@@ -1,0 +1,6 @@
+---
+- name: Execute Laravel backup script
+  ansible.builtin.command:
+    cmd: /home/adminweb/backup.sh
+  register: backup_result
+  changed_when: backup_result.rc == 0

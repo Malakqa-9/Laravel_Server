@@ -1,0 +1,17 @@
+---
+- name: Configure Laravel log rotation
+  ansible.builtin.copy:
+    dest: /etc/logrotate.d/laravel
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      /var/www/laravel-app/storage/logs/laravel.log {
+          daily
+          rotate 14
+          compress
+          missingok
+          notifempty
+          copytruncate
+          su www-data www-data
+      }

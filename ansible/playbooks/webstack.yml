@@ -1,0 +1,7 @@
+---
+- name: Deploy Laravel application
+  hosts: web
+  become: true
+
+  roles:
+    - webstack

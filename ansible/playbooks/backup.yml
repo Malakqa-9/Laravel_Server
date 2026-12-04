@@ -1,0 +1,7 @@
+---
+- name: Run Laravel backup
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  roles:
+    - backup

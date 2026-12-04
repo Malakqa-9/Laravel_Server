@@ -1,0 +1,22 @@
+# Real infrastructure inventory
+inventory/hosts.ini
+
+# Secrets
+.env
+*.env
+vault-password*
+.vault-pass
+
+# SSH private keys and certificates
+id_rsa*
+id_ed25519*
+*.pem
+*.key
+
+# Temporary files
+*.retry
+*.log
+.venv/
+ansible-venv/
+__pycache__/
+*.pyc

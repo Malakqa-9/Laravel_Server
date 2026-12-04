@@ -1,0 +1,63 @@
+---
+
+- name: Install security packages
+  ansible.builtin.apt:
+    name:
+      - ufw
+      - fail2ban
+    state: present
+    update_cache: true
+
+- name: Allow SSH access
+  community.general.ufw:
+    rule: allow
+    port: '22'
+    proto: tcp
+
+- name: Allow HTTP access on web server
+  community.general.ufw:
+    rule: allow
+    port: '80'
+    proto: tcp
+  when: "'web' in group_names"
+
+- name: Allow HTTPS access on web server
+  community.general.ufw:
+    rule: allow
+    port: '443'
+    proto: tcp
+  when: "'web' in group_names"
+
+- name: Allow Laravel access on port 8000
+  community.general.ufw:
+    rule: allow
+    port: '8000'
+  when: "'web' in group_names"
+
+- name: Allow MySQL only from web server
+  community.general.ufw:
+    rule: allow
+    port: '3306'
+    proto: tcp
+    from_ip: 192.0.2.10
+  when: "'database' in group_names"
+
+- name: Set default incoming policy to deny
+  community.general.ufw:
+    direction: incoming
+    default: deny
+
+- name: Set default outgoing policy to allow
+  community.general.ufw:
+    direction: outgoing
+    default: allow
+
+- name: Ensure UFW is enabled
+  community.general.ufw:
+    state: enabled
+
+- name: Ensure Fail2ban is enabled and running
+  ansible.builtin.service:
+    name: fail2ban
+    state: started
+    enabled: true

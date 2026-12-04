@@ -1,0 +1,15 @@
+---
+
+- name: Configure common and security settings
+
+  hosts: all
+
+  become: true
+
+
+
+  roles:
+
+    - common
+
+    - security
