@@ -35,6 +35,23 @@
     group: www-data
     mode: '0640'
 
+- name: Set Laravel storage permissions
+  ansible.builtin.file:
+    path: "{{ laravel_path }}/storage"
+    state: directory
+    owner: adminweb
+    group: www-data
+    mode: "u=rwX,g=rwX,o="
+    recurse: true
+
+- name: Set Laravel cache permissions
+  ansible.builtin.file:
+    path: "{{ laravel_path }}/bootstrap/cache"
+    state: directory
+    owner: adminweb
+    group: www-data
+    mode: "u=rwX,g=rwX,o="
+    recurse: true
 - name: Clear Laravel configuration cache
   ansible.builtin.command:
     cmd: php artisan config:clear
