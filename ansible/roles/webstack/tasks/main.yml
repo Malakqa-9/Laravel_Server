@@ -38,9 +38,21 @@
     mode: '0644'
     backup: true
   vars:
-    web_server_ip: "192.0.2.10"
+    web_server_ip: "192.168.245.135"
     laravel_path: "/var/www/laravel-app"
   notify: Reload Nginx
 
+- name: Ensure Laravel directory exists
+  become: true
+  ansible.builtin.file:
+    path: "{{ laravel_path }}"
+    state: directory
+    owner: adminweb
+    group: www-data
+    mode: "0755"
+
 - name: Deploy Laravel application
   ansible.builtin.import_tasks: deploy.yml
+
+- name: Configure Mailpit
+  ansible.builtin.import_tasks: mailpit.yml

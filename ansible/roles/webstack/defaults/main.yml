@@ -1,5 +1,5 @@
 ---
 laravel_path: /var/www/laravel-app
-web_server_ip: 192.0.2.10
+web_server_ip: 192.168.245.135
 laravel_repo: git@github.com:Malakqa-9/Laravel_Server.git
 laravel_branch: main

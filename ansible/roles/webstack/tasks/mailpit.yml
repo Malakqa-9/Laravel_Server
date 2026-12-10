@@ -1,0 +1,52 @@
+- name: Install Docker
+  ansible.builtin.apt:
+    name: docker.io
+    state: present
+    update_cache: true
+
+- name: Ensure Docker is enabled and running
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Check Mailpit container
+  ansible.builtin.command:
+    cmd: "docker inspect -f '{{ '{{' }}.State.Running{{ '}}' }}' mailpit"
+  register: mailpit_status
+  changed_when: false
+  failed_when: false
+
+- name: Create Mailpit container
+  ansible.builtin.command:
+    cmd: docker run -d --name mailpit --restart unless-stopped -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit
+  when: mailpit_status.rc != 0
+
+- name: Start existing Mailpit container
+  ansible.builtin.command:
+    cmd: docker start mailpit
+  when:
+    - mailpit_status.rc == 0
+    - mailpit_status.stdout != "true"
+
+- name: Configure Laravel SMTP for Mailpit
+  ansible.builtin.lineinfile:
+    path: "{{ laravel_path }}/.env"
+    regexp: "^{{ item.key }}="
+    line: "{{ item.key }}={{ item.value }}"
+  loop:
+    - { key: 'MAIL_MAILER', value: 'smtp' }
+    - { key: 'MAIL_HOST', value: '127.0.0.1' }
+    - { key: 'MAIL_PORT', value: '1025' }
+    - { key: 'MAIL_USERNAME', value: 'null' }
+    - { key: 'MAIL_PASSWORD', value: 'null' }
+    - { key: 'MAIL_ENCRYPTION', value: 'null' }
+    - { key: 'MAIL_FROM_ADDRESS', value: 'hello@example.com' }
+    - { key: 'MAIL_FROM_NAME', value: '"${APP_NAME}"' }
+  no_log: true
+
+- name: Clear Laravel configuration cache
+  ansible.builtin.command:
+    cmd: php artisan config:clear
+    chdir: "{{ laravel_path }}"
+  changed_when: true
